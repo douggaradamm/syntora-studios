@@ -14,7 +14,7 @@
   const loginMessage = document.getElementById('loginMessage');
   const viewContent = document.getElementById('viewContent');
   const viewTitle = document.getElementById('viewTitle');
-  const titles = { overview: 'Vue d’ensemble', leads: 'Demandes', pricing: 'Tarifs' };
+  const titles = { overview: 'Vue d’ensemble', leads: 'Demandes', pricing: 'Tarifs', reviews: 'Avis clients' };
   const labels = { new: 'Nouvelle', contacted: 'Contactée', negotiating: 'En discussion', won: 'Gagnée', lost: 'Perdue' };
   let currentView = 'overview';
   let leads = [];
@@ -100,6 +100,10 @@
       await renderPricing();
       return;
     }
+    if (name === 'reviews') {
+      await renderReviews();
+      return;
+    }
     const result = await fetchLeads();
     if (!result.ok) {
       viewContent.innerHTML = '<div class="error-panel">Impossible de charger les demandes. Vérifiez la table leads et ses règles RLS.</div>';
@@ -111,6 +115,48 @@
     else renderLeads();
   }
 
+  async function renderReviews() {
+    let rows;
+    try {
+      const { data, error } = await db.from('reviews').select('id,display_name,rating,comment,status,created_at').order('created_at', { ascending: false }).limit(500);
+      if (error) throw error;
+      rows = data || [];
+    } catch (error) {
+      console.error('Could not load reviews', error);
+      viewContent.innerHTML = '<div class="error-panel">Impossible de charger les avis. Vérifiez la table reviews et ses règles RLS.</div>';
+      return;
+    }
+    document.getElementById('reviewBadge').textContent = String(rows.filter((review) => review.status === 'pending').length);
+    viewContent.innerHTML = `<div class="content-heading"><div><h2>Modération des avis</h2><p>Les avis publiés apparaissent sur le site. Les avis en attente restent privés.</p></div><button class="small-button" id="refreshReviews" type="button">Actualiser</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Avis</th><th>Note</th><th>Statut</th><th>Reçu le</th><th>Actions</th></tr></thead><tbody>${rows.length ? rows.map((review) => `<tr data-review-id="${escapeHtml(review.id)}"><td><strong>${escapeHtml(review.display_name)}</strong><div class="lead-description">${escapeHtml(review.comment)}</div></td><td>${'★'.repeat(Number(review.rating))}${'☆'.repeat(5 - Number(review.rating))} (${Number(review.rating)}/5)</td><td>${escapeHtml(review.status)}</td><td>${formatDate(review.created_at)}</td><td><button class="small-button publish-review" type="button">${review.status === 'published' ? 'Dépublier' : 'Publier'}</button> <button class="small-button danger delete-review" type="button">Supprimer</button></td></tr>`).join('') : '<tr><td colspan="5">Aucun avis reçu pour le moment.</td></tr>'}</tbody></table></div>`;
+    document.getElementById('refreshReviews').addEventListener('click', () => setView('reviews'));
+    viewContent.querySelectorAll('[data-review-id]').forEach((row) => {
+      row.querySelector('.publish-review').addEventListener('click', async (event) => {
+        const review = rows.find((item) => String(item.id) === row.dataset.reviewId);
+        const status = review.status === 'published' ? 'pending' : 'published';
+        event.currentTarget.disabled = true;
+        try {
+          const { error } = await db.from('reviews').update({ status }).eq('id', row.dataset.reviewId);
+          if (error) throw error;
+          await setView('reviews');
+        } catch (error) {
+          console.error('Could not update review', error);
+          window.alert('Mise à jour impossible. Vérifiez les autorisations Supabase.');
+        }
+      });
+      row.querySelector('.delete-review').addEventListener('click', async () => {
+        if (!window.confirm('Supprimer cet avis définitivement ?')) return;
+        try {
+          const { error } = await db.from('reviews').delete().eq('id', row.dataset.reviewId);
+          if (error) throw error;
+          await setView('reviews');
+        } catch (error) {
+          console.error('Could not delete review', error);
+          window.alert('Suppression impossible. Vérifiez les autorisations Supabase.');
+        }
+      });
+    });
+  }
   async function fetchLeads() {
     try {
       const { data, error } = await db.from('leads').select('*').order('created_at', { ascending: false }).limit(1000);
