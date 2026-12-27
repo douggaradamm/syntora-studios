@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11110f">
+  <title>Administration · SYNTORA STUDIOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main class="admin-page">
+    <section class="login-layout" id="loginView">
+      <div class="login-brand">
+        <a class="brand" href="./index.html">SYNTORA <span>STUDIOS</span></a>
+        <div class="brand-message">
+          <span class="eyebrow">ESPACE PRIVÉ</span>
+          <h1>La gestion du studio,<br><em>en toute clarté.</em></h1>
+          <p>Consultez les demandes, suivez leur avancement et mettez à jour les tarifs du site.</p>
+        </div>
+        <a class="back-link" href="./index.html">← Retour au site</a>
+      </div>
+      <div class="login-side">
+        <form class="login-card" id="loginForm">
+          <span class="eyebrow">SYNTORA · ADMIN</span>
+          <h2>Connexion</h2>
+          <p class="muted">Connectez-vous avec votre compte administrateur.</p>
+          <label for="email">Adresse e-mail</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+          <label for="password">Mot de passe</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="primary" id="loginButton" type="submit">Se connecter <span>↗</span></button>
+          <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
+          <div class="setup-notice" id="setupNotice" hidden>
+            <strong>Connexion à configurer</strong>
+            <p>Renseignez l’URL et la clé publique Supabase dans <code>admin.js</code>, puis suivez <a href="ADMIN_SETUP.md">le guide de configuration</a>.</p>
+          </div>
+        </form>
+        <p class="login-foot">Accès réservé aux administrateurs autorisés.</p>
+      </div>
+    </section>
+
+    <section class="dashboard" id="dashboardView" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="./index.html">SYNTORA <span>STUDIOS</span></a>
+        <p class="sidebar-label">ESPACE DE GESTION</p>
+        <nav class="admin-nav" aria-label="Navigation administration">
+          <button class="nav-item active" data-view="overview"><span>◫</span> Vue d’ensemble</button>
+          <button class="nav-item" data-view="leads"><span>✉</span> Demandes <b id="leadBadge">0</b></button>
+          <button class="nav-item" data-view="pricing"><span>◇</span> Tarifs</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <a href="./index.html">← Voir le site</a>
+          <button id="logoutButton" type="button">Déconnexion</button>
+        </div>
+      </aside>
+      <div class="dashboard-main">
+        <header class="dashboard-topbar">
+          <div><span class="eyebrow">SYNTORA · ADMIN</span><h1 id="viewTitle">Vue d’ensemble</h1></div>
+          <div class="admin-user"><span class="user-dot"></span><span id="adminEmail"></span></div>
+        </header>
+        <div class="dashboard-content" id="viewContent" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase-config.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
