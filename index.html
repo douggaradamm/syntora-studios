@@ -45,7 +45,12 @@
 		@media(max-width:680px){.hero{min-height:760px;padding-top:72px;background:radial-gradient(ellipse at 75% 72%,#183d50aa,transparent 46%),linear-gradient(160deg,#080c14,#0a101a 68%,#0b1420)}.hero:before{background:linear-gradient(180deg,#080c14 4%,#080c14d9 43%,transparent 78%,#080c14aa)}.hero-content{width:100%;padding:10px 0;position:relative;z-index:4}.hero h1{font-size:clamp(53px,13vw,76px);max-width:580px;line-height:1}.hero-copy{max-width:350px}.hero-art{width:112%;height:52%;top:auto;right:-26%;bottom:-1%;opacity:.82}.scene-core{width:clamp(205px,58vw,315px)}.scene-ring{width:88vw;height:34vw}.ring-two{width:74vw;height:58vw}.ring-three{width:98vw;height:40vw}.scene-tag-top{top:5%;right:19%}.scene-tag-bottom{left:6%;bottom:9%}.scene-star{display:none}.hero-meta{position:relative;z-index:5;margin-top:36px;gap:17px}.hero-meta>div:nth-child(2){display:none}.hero-actions{position:relative;z-index:5}.project{transform:none!important}.project-art,.project-info{transform:none}.contact-form{padding:18px}.section{padding:76px 0}}
 		@media(prefers-reduced-motion:reduce){.hero-art,.scene-core,.core-lattice,.scene-ring,.scene-star{animation:none!important;transition:none!important}.project{transition:none!important}}
 
-	</style>
+		.scene-core{will-change:transform}
+		@keyframes cursor-core-hover{0%,100%{transform:translate3d(var(--cursor-x,0px),var(--cursor-y,0px),0) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg))}50%{transform:translate3d(var(--cursor-x,0px),calc(var(--cursor-y,0px) - 12px),0) rotateX(calc(var(--tilt-y,0deg) + 3deg)) rotateY(calc(var(--tilt-x,0deg) - 7deg))}}
+		.scene-core{animation:cursor-core-hover 7s ease-in-out infinite}
+		.hero-art .ring-one{transform:rotateX(calc(66deg + var(--tilt-y,0deg))) rotateY(var(--tilt-x,0deg)) rotateZ(-25deg);transition:transform .22s ease-out}
+		.hero-art .ring-two{transform:rotateX(calc(63deg + var(--tilt-y,0deg))) rotateY(var(--tilt-x,0deg)) rotateZ(58deg);transition:transform .28s ease-out}
+		.hero-art .ring-three{transform:rotateX(calc(72deg + var(--tilt-y,0deg))) rotateY(var(--tilt-x,0deg)) rotateZ(8deg);transition:transform .34s ease-out}	</style>
 </head>
 <body>
 	<header class="topbar"><nav class="nav wrap" aria-label="Navigation principale">
@@ -130,7 +135,7 @@
 		const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		if(!reducedMotion&&window.matchMedia('(hover: hover)').matches){
 			const scene=document.querySelector('.hero-art');
-			if(scene){scene.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;scene.style.transform=`perspective(1100px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg)`});scene.addEventListener('pointerleave',()=>scene.style.transform='')}
+			if(scene){const setTilt=e=>{const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;scene.style.setProperty('--cursor-x',`${(x*20).toFixed(1)}px`);scene.style.setProperty('--cursor-y',`${(y*16).toFixed(1)}px`);scene.style.setProperty('--tilt-x',`${(x*18).toFixed(1)}deg`);scene.style.setProperty('--tilt-y',`${(-y*14).toFixed(1)}deg`)};scene.addEventListener('pointermove',setTilt,{passive:true});scene.addEventListener('pointerleave',()=>['--cursor-x','--cursor-y','--tilt-x','--tilt-y'].forEach(v=>scene.style.removeProperty(v)))}
 			document.querySelectorAll('.project').forEach(card=>{card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(1000px) rotateX(${(-y*4).toFixed(2)}deg) rotateY(${(x*5).toFixed(2)}deg)`});card.addEventListener('pointerleave',()=>card.style.transform='')})
 		}
 	})();
