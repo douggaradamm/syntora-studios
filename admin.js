@@ -185,21 +185,26 @@
   }
 
   function renderOverview() {
-    const today = new Date();
-    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
     const newCount = leads.filter((lead) => lead.status === 'new').length;
     const contactedCount = leads.filter((lead) => ['contacted', 'negotiating'].includes(lead.status)).length;
-    const wonCount = leads.filter((lead) => lead.status === 'won').length;
-    const monthCount = leads.filter((lead) => new Date(lead.created_at) >= monthStart).length;
-    viewContent.innerHTML = `<section class="metrics" aria-label="Indicateurs">
-      <article class="metric"><div class="metric-label">Toutes les demandes</div><div class="metric-value">${leads.length}</div><div class="metric-note">Demandes enregistrées</div></article>
-      <article class="metric"><div class="metric-label">À traiter</div><div class="metric-value">${newCount}</div><div class="metric-note">Nouvelles demandes</div></article>
-      <article class="metric"><div class="metric-label">En cours</div><div class="metric-value">${contactedCount}</div><div class="metric-note">Contactées ou en discussion</div></article>
-      <article class="metric"><div class="metric-label">Ce mois-ci</div><div class="metric-value">${monthCount}</div><div class="metric-note">${wonCount} projet${wonCount > 1 ? 's' : ''} gagné${wonCount > 1 ? 's' : ''} au total</div></article>
+    viewContent.innerHTML = `<section class="overview-hero" aria-labelledby="overviewHeadline">
+      <div class="hero-copy"><span class="eyebrow">VOTRE STUDIO DIGITAL</span><h2 id="overviewHeadline">Chaque détail<br><em>fait la différence.</em></h2><p>Gardez votre site clair, soigné et à jour depuis un seul espace.</p><a class="hero-link" href="./index.html" target="_blank" rel="noopener">Voir le site public ↗</a></div>
     </section>
-    <div class="content-heading"><div><h2>Dernières demandes</h2><p>Les cinq demandes les plus récentes.</p></div><button class="small-button" id="overviewLeads">Voir toutes les demandes →</button></div>
+    <section class="metrics" aria-label="État du site">
+      <article class="metric"><div class="metric-label">Publication</div><div class="metric-value">En ligne</div><div class="metric-note">Site public accessible</div></article>
+      <article class="metric"><div class="metric-label">Espace de gestion</div><div class="metric-value">3 sections</div><div class="metric-note">Demandes · tarifs · avis</div></article>
+      <article class="metric"><div class="metric-label">Nouvelles demandes</div><div class="metric-value">${newCount}</div><div class="metric-note">${contactedCount} demande${contactedCount === 1 ? '' : 's'} en cours</div></article>
+    </section>
+    <div class="overview-bottom">
+      <section class="overview-card"><span class="eyebrow">FLUX DE TRAVAIL</span><h2>Consulter → mettre à jour → publier</h2><div class="workflow-list"><div><span>01</span>Suivez les messages reçus et leurs statuts.</div><div><span>02</span>Modifiez les tarifs affichés sur le site.</div><div><span>03</span>Modérez les avis avant leur publication.</div></div></section>
+      <section class="overview-card"><span class="eyebrow">ACCÈS RAPIDE</span><h2>Reprendre où vous en étiez</h2><div class="quick-links"><button type="button" data-quick-view="leads">Gérer les demandes <span>↗</span></button><button type="button" data-quick-view="pricing">Modifier les tarifs <span>↗</span></button><button type="button" data-quick-view="reviews">Modérer les avis <span>↗</span></button></div></section>
+    </div>
+    <div class="content-heading"><div><h2>Dernières demandes</h2><p>Les cinq demandes les plus récentes.</p></div><button class="small-button" id="overviewLeads" type="button">Voir toutes les demandes →</button></div>
     ${leadSummaryTable(leads.slice(0, 5))}`;
     document.getElementById('overviewLeads').addEventListener('click', () => setView('leads'));
+    viewContent.querySelectorAll('[data-quick-view]').forEach((button) => {
+      button.addEventListener('click', () => setView(button.dataset.quickView));
+    });
   }
 
   function filteredLeads() {
